@@ -19,7 +19,9 @@ services:
       TZ: ${TZ:-Europe/Vienna}
       LC_ALL: ${LC_ALL:-de_DE.UTF-8}
     ports:
-      - "${HTTP_PORT:-3000}:3000"
+      # HTTP nur für den Rechner selbst: darüber ginge das Passwort im Klartext
+      # durchs Netz. Andere Geräte nehmen HTTPS.
+      - "127.0.0.1:${HTTP_PORT:-3000}:3000"
       - "${HTTPS_PORT:-3001}:3001"
     volumes:
       - ./config:/config

@@ -3,11 +3,17 @@
 
 # Legt Docker den Ordner für /media selbst an, gehört er root und Kdenlive
 # könnte dort nichts speichern. Nur der Ordner selbst wird angepasst, vorhandene
-# Dateien bleiben unberührt.
+# Dateien bleiben unberührt. Gehört er einem anderen Benutzer, ist das Absicht
+# des Besitzers und bleibt so.
 if ! s6-setuidgid abc test -w /media; then
-    echo "[init-kdenlive-config] /media ist für den Benutzer abc nicht beschreibbar, Besitzer wird angepasst"
-    chown abc:abc /media \
-        || echo "[init-kdenlive-config] Besitzer von /media lässt sich nicht ändern, Exporte dorthin schlagen fehl"
+    if [[ "$(stat -c %u /media)" == 0 ]]; then
+        echo "[init-kdenlive-config] /media gehört root, Besitzer wird auf den Benutzer abc gesetzt"
+        chown abc:abc /media \
+            || echo "[init-kdenlive-config] Besitzer von /media lässt sich nicht ändern, Exporte dorthin schlagen fehl"
+    else
+        echo "[init-kdenlive-config] /media gehört Benutzer $(stat -c %u:%g /media) und ist für Kdenlive nicht beschreibbar." \
+            "PUID/PGID auf diese Werte setzen, sonst schlagen Exporte dorthin fehl."
+    fi
 fi
 
 # Dateidialoge und Export sollen in /media beginnen statt im Einstellungsordner.

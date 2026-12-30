@@ -98,8 +98,11 @@ RUN apt-get update \
 
 COPY --from=build /out/ /
 COPY root/ /
-RUN ldconfig
+# Neue Bibliotheken und Kdenlives Dateitypen (.kdenlive, Titel) bekannt machen.
+RUN ldconfig && update-mime-database /usr/share/mime
 
-ENV TITLE=Kdenlive
+# SELKIES_APP_LOGS: Ausgaben von Kdenlive erscheinen in "docker logs".
+ENV TITLE=Kdenlive \
+    SELKIES_APP_LOGS=true
 VOLUME /media
 EXPOSE 3000 3001

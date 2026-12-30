@@ -38,8 +38,9 @@ Danach im Browser öffnen:
 | Derselbe Rechner | `https://localhost:3001` oder `http://localhost:3000` |
 | Anderes Gerät im Netz | `https://<server>:3001` |
 
-Von anderen Geräten aus funktioniert nur HTTPS, weil Browser die nötige
-Videotechnik sonst sperren. Das Zertifikat ist selbst signiert; die Warnung des
+Der HTTP-Port ist nur vom Rechner selbst erreichbar, damit das Passwort nie
+unverschlüsselt durchs Netz geht; außerdem sperren Browser die nötige
+Videotechnik ohne HTTPS. Das Zertifikat ist selbst signiert; die Warnung des
 Browsers muss einmal bestätigt werden. Anmeldung mit `CUSTOM_USER` und
 `PASSWORD` aus der `.env`.
 
@@ -79,11 +80,14 @@ docker compose build --no-cache && docker compose up -d
 `--no-cache` ist bei Branches nötig, weil Docker sonst den zuletzt geholten
 Stand wiederverwendet. Verlangt die gewählte Kdenlive-Version ein neueres MLT,
 bricht der Build mit einer entsprechenden CMake-Meldung ab; dann `MLT_REF`
-anheben. Der Quellcode kommt von `invent.kde.org`; ein anderes Repository lässt
-sich über die Build-Parameter `KDENLIVE_REPO` und `MLT_REPO` setzen.
+anheben. Kdenlive kommt von `invent.kde.org`, MLT von
+`github.com/mltframework/mlt`; andere Repositories lassen sich über die
+Build-Parameter `KDENLIVE_REPO` und `MLT_REPO` setzen.
 
 ## Gut zu wissen
 
+- **Fehlersuche:** `docker compose logs kdenlive` zeigt auch die Ausgaben von
+  Kdenlive selbst.
 - **Kdenlive geschlossen?** Es startet nach zwei Sekunden neu. Nicht
   gespeicherte Arbeit bietet Kdenlive beim nächsten Start zur Wiederherstellung
   an.
@@ -104,6 +108,8 @@ Gedacht ist der Betrieb für eine Person im Heimnetz, hinter einem VPN oder
 einem Reverse-Proxy mit eigenem TLS – nicht direkt am offenen Internet.
 
 - Der einzige Schutz ist Benutzername und Passwort (HTTP Basic Auth).
+- Von Docker veröffentlichte Ports umgehen Firewalls wie `ufw`. Port 3001 ist
+  damit in jedem Netz erreichbar, an dem der Rechner hängt.
 - Wer angemeldet ist, kann im Container Programme starten und hat dort
   Root-Rechte (`sudo` ohne Passwort) sowie vollen Zugriff auf `./media` und
   `./config`. Das Basisimage kennt Schalter, um das einzuschränken
@@ -134,7 +140,8 @@ Der Smoke-Test startet das Image und prüft ohne Browser: Versionen von Kdenlive
 und MLT, keine fehlenden Bibliotheken, Export per `melt` nach `/media` mit
 H.264 und AAC, Weboberfläche nur mit Passwort erreichbar, Kdenlive läuft, kommt
 nach dem Beenden wieder und übersteht einen Container-Neustart. GitHub Actions
-baut bei Änderungen am Image und fährt diesen Test.
+baut bei Änderungen am Image und fährt diesen Test. `tests/compose.sh` prüft
+die Compose-Datei, ohne einen Container zu starten.
 
 ```bash
 NODE_PATH="$(npm root -g)" node tests/browser.mjs http://localhost:3000/ kdenlive '<passwort>' screenshot.png

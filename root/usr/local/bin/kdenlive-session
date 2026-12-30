@@ -9,6 +9,7 @@ fi
 
 while true; do
     kdenlive "$@"
-    echo "[kdenlive-session] Kdenlive beendet (Status $?), Neustart in 2 s"
+    # Auf stderr: nur das leitet die Sitzung nach "docker logs" weiter.
+    echo "[kdenlive-session] Kdenlive beendet (Status $?), Neustart in 2 s" >&2
     sleep 2
 done

@@ -9,6 +9,7 @@ on:
       - root/**
       - scripts/**
       - tests/**
+      - compose.yaml
       - .github/workflows/build.yml
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - root/**
       - scripts/**
       - tests/**
+      - compose.yaml
       - .github/workflows/build.yml
   workflow_dispatch:
 
@@ -34,6 +36,9 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+
+      - name: Compose-Datei prüfen
+        run: tests/compose.sh
 
       - uses: docker/setup-buildx-action@v3
 

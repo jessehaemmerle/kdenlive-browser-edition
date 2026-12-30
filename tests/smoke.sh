@@ -75,6 +75,9 @@ check "kein MLT/Kdenlive aus Ubuntu-Paketen" \
 check "keine fehlenden Bibliotheken" \
     in_container sh -c 'ldd /usr/bin/kdenlive /usr/bin/kdenlive_render /usr/bin/melt /usr/lib/*/libmlt*.so.7 /usr/lib/*/mlt-7/*.so > /tmp/ldd.txt && ! grep "not found" /tmp/ldd.txt'
 
+check "Projektdateien (.kdenlive) werden als solche erkannt" \
+    in_container sh -c 'echo "<?xml version=\"1.0\"?><mlt/>" > /tmp/probe.kdenlive && gio info -a standard::content-type /tmp/probe.kdenlive | grep -F application/x-kdenlive'
+
 echo "== Sitzung"
 check "Kdenlive-Prozess läuft innerhalb von 120 s" wait_for 120 kdenlive_pid
 check "Kdenlive-Fenster ist sichtbar" wait_for 60 kdenlive_window
@@ -95,9 +98,19 @@ old_pid=$(kdenlive_pid)
 in_container pkill -x kdenlive
 check "Kdenlive startet nach dem Beenden neu" \
     wait_for 60 sh -c "new=\$(docker exec $name pgrep -x kdenlive | head -n 1); [ -n \"\$new\" ] && [ \"\$new\" != '$old_pid' ]"
+check "Neustart von Kdenlive steht im Container-Log" \
+    sh -c "docker logs $name 2>&1 | grep -F '[kdenlive-session] Kdenlive beendet'"
+
+# Ein Medienordner, der einem anderen Benutzer als root gehört, ist Absicht
+# und darf beim Start nicht übernommen werden.
+in_container chown 4242:4242 /media
 docker restart "$name" >/dev/null
 check "Kdenlive läuft nach Container-Neustart mit bestehendem /config" wait_for 120 kdenlive_pid
 check "Fenster ist nach Neustart sichtbar" wait_for 60 kdenlive_window
+owner=$(in_container stat -c %u /media)
+[ "$owner" = 4242 ] && pass "fremder Besitzer von /media bleibt erhalten" || fail "fremder Besitzer von /media bleibt erhalten" "Besitzer ist jetzt $owner"
+check "Hinweis auf PUID steht im Container-Log" \
+    sh -c "docker logs $name 2>&1 | grep -F '[init-kdenlive-config]' | grep -F PUID"
 
 echo
 if [ "$failures" -gt 0 ]; then
