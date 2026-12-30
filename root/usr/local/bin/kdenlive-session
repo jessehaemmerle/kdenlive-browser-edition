@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Startet Kdenlive in der gestreamten Sitzung. Wird Kdenlive geschlossen oder
+# stürzt es ab, startet es neu, damit im Browser kein leerer Bildschirm bleibt.
+
+# Kdenlive und sein Renderprozess sprechen über D-Bus miteinander.
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+    exec dbus-run-session -- "$0" "$@"
+fi
+
+while true; do
+    kdenlive "$@"
+    # Auf stderr: nur das leitet die Sitzung nach "docker logs" weiter.
+    echo "[kdenlive-session] Kdenlive beendet (Status $?), Neustart in 2 s" >&2
+    sleep 2
+done
