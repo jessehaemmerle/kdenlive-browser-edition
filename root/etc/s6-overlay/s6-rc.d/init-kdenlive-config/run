@@ -1,0 +1,18 @@
+#!/usr/bin/with-contenv bash
+# Bereitet /media und den Videos-Ordner für den Desktop-Benutzer vor.
+
+# Legt Docker den Ordner für /media selbst an, gehört er root und Kdenlive
+# könnte dort nichts speichern. Nur der Ordner selbst wird angepasst, vorhandene
+# Dateien bleiben unberührt.
+if ! s6-setuidgid abc test -w /media; then
+    echo "[init-kdenlive-config] /media ist für den Benutzer abc nicht beschreibbar, Besitzer wird angepasst"
+    chown abc:abc /media \
+        || echo "[init-kdenlive-config] Besitzer von /media lässt sich nicht ändern, Exporte dorthin schlagen fehl"
+fi
+
+# Dateidialoge und Export sollen in /media beginnen statt im Einstellungsordner.
+if [[ ! -e /config/.config/user-dirs.dirs ]]; then
+    mkdir -p /config/.config
+    printf 'XDG_VIDEOS_DIR="/media"\n' > /config/.config/user-dirs.dirs
+    chown abc:abc /config/.config /config/.config/user-dirs.dirs
+fi
