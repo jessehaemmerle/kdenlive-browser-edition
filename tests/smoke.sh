@@ -73,7 +73,7 @@ check "melt --version nennt ${MLT_VERSION:=7.42.0}" \
 check "kein MLT/Kdenlive aus Ubuntu-Paketen" \
     sh -c "! docker exec $name dpkg-query -W -f '\${Package} \${db:Status-Abbrev}\n' | grep -E '^(kdenlive|melt|libmlt)[^ ]* ii'"
 check "keine fehlenden Bibliotheken" \
-    sh -c "! docker exec $name sh -c 'ldd /usr/bin/kdenlive /usr/bin/kdenlive_render /usr/bin/melt /usr/lib/*/libmlt*.so.7 /usr/lib/*/mlt-7/*.so' | grep 'not found'"
+    in_container sh -c 'ldd /usr/bin/kdenlive /usr/bin/kdenlive_render /usr/bin/melt /usr/lib/*/libmlt*.so.7 /usr/lib/*/mlt-7/*.so > /tmp/ldd.txt && ! grep "not found" /tmp/ldd.txt'
 
 echo "== Sitzung"
 check "Kdenlive-Prozess läuft innerhalb von 120 s" wait_for 120 kdenlive_pid

@@ -1,0 +1,31 @@
+# Kdenlive im Browser. Start: .env anlegen (siehe .env.example), dann
+#   docker compose up -d
+# und https://localhost:3001 öffnen.
+services:
+  kdenlive:
+    build:
+      context: .
+      args:
+        KDENLIVE_REF: ${KDENLIVE_REF:-v26.12.0}
+        MLT_REF: ${MLT_REF:-v7.42.0}
+    image: kdenlive-browser:local
+    container_name: kdenlive
+    restart: unless-stopped
+    environment:
+      CUSTOM_USER: ${CUSTOM_USER:-kdenlive}
+      PASSWORD: ${PASSWORD:?Bitte PASSWORD in der Datei .env setzen (Vorlage - .env.example)}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Vienna}
+      LC_ALL: ${LC_ALL:-de_DE.UTF-8}
+    ports:
+      - "${HTTP_PORT:-3000}:3000"
+      - "${HTTPS_PORT:-3001}:3001"
+    volumes:
+      - ./config:/config
+      - ./media:/media
+    # Qt und die Vorschau nutzen gemeinsamen Speicher; Dockers 64 MB reichen nicht.
+    shm_size: 1gb
+    # Grafikkarte durchreichen (Intel/AMD, optional): siehe README, Abschnitt "Grafikkarte".
+    # devices:
+    #   - /dev/dri:/dev/dri

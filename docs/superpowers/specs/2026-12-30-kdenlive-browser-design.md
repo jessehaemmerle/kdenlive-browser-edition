@@ -56,9 +56,11 @@ Gerät ohne Installation.
 ## Entwurf
 
 - **Image, zweistufig.** Stufe 1 (`ubuntu:26.04`) baut MLT `v7.42.0` und Kdenlive
-  `v26.12.0` nach `/opt/kdenlive`. Stufe 2 (`lsiobase/selkies:ubunturesolute`)
-  installiert nur Laufzeitpakete, kopiert `/opt/kdenlive` und startet Kdenlive
-  als einzige Anwendung im Vollbild.
+  `v26.12.0` mit Präfix `/usr` in ein Staging-Verzeichnis. Stufe 2
+  (`lsiobase/selkies:ubunturesolute`) installiert nur Laufzeitpakete, kopiert
+  das Staging-Verzeichnis nach `/` und startet Kdenlive als einzige Anwendung
+  im Vollbild. (Ursprünglich `/opt/kdenlive`; mit `/usr` finden Qt, KDE und MLT
+  ihre Plugins ohne Sonderkonfiguration.)
 - **Build-Parameter:** `KDENLIVE_REPO`, `KDENLIVE_REF`, `MLT_REPO`, `MLT_REF`.
 - **Bedienung:** Ports 3000 (HTTP) und 3001 (HTTPS, selbstsigniert). Benutzer und
   Passwort aus `.env`.
